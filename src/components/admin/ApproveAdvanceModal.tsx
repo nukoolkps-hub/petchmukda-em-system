@@ -25,8 +25,14 @@ export default function ApproveAdvanceModal({
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  // ชื่อเล่น (ชื่อจริง) — แบบเดียวกับ dropdown ใน EmergencyAdvanceModal
+  // ให้เทียบกับชื่อผู้รับในสลิปได้ทันทีว่าโอนถูกคน
+  const nickname = employeeInfo?.nickname;
+  const fullName = employeeInfo?.name || request.employeeName;
   const name =
-    employeeInfo?.nickname || employeeInfo?.name || request.employeeName;
+    nickname && fullName && nickname !== fullName
+      ? `${nickname} (${fullName})`
+      : nickname || fullName;
 
   async function confirm() {
     if (!file || saving) return;
@@ -61,7 +67,7 @@ export default function ApproveAdvanceModal({
       <div className="mb-3 px-3 py-2.5 bg-cream rounded-[10px] border border-bdr text-sm">
         <div className="flex justify-between gap-3">
           <span className="text-txt-soft">พนักงาน</span>
-          <span className="font-semibold text-txt">{name}</span>
+          <span className="font-semibold text-txt text-right">{name}</span>
         </div>
         <div className="flex justify-between gap-3 mt-1">
           <span className="text-txt-soft">จำนวนเงิน</span>
