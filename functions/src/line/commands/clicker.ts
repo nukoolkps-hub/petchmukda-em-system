@@ -150,7 +150,7 @@ function menuFlex(agent: ClickerAgentState | undefined) {
 }
 
 export const clickerCommand: LineCommand<ClickerPayload> = {
-	name: "รีโมต BSS Auto Clicker",
+	name: "รีโมต",
 	parse({ event, text }) {
 		if (event.source?.type !== "user") return notMatched();
 		const t = text.trim();
