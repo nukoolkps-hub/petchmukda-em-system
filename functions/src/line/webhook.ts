@@ -6,6 +6,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { onRequest } from "firebase-functions/v2/https";
+import { handleClickerRequest, isClickerRequest } from "../clicker/api.js";
 import { getLineConfig } from "../helpers/config.js";
 import type { LineConfig } from "../types.js";
 import { dispatchLineCommand } from "./core/dispatcher.js";
@@ -16,6 +17,11 @@ import type { LineEvent, LineHttpRequest } from "./core/types.js";
 export const lineWebhook = onRequest(
 	{ serviceAccount: "petchmukda-bot@appspot.gserviceaccount.com" },
 	async (request, res) => {
+		// /api/clicker (BSS Auto Clicker เครื่องร้าน) ใช้ function นี้ร่วม — ดู clicker/api.ts
+		if (isClickerRequest(request)) {
+			await handleClickerRequest(request, res);
+			return;
+		}
 		if (request.method !== "POST") {
 			res.status(405).send("Method Not Allowed");
 			return;

@@ -283,7 +283,7 @@ Frontend: `useGoldPrice()` hook + `goldPriceDefault: true` flag ใน `CalcFiel
 | `public/fonts/Sarabun-*.ttf` | Self-host Thai font (CSP block CDN ภายนอก) |
 | `functions/src/index.ts` | Cloud Functions barrel exports + `setGlobalOptions({ serviceAccount: "petchmukda-bot@appspot.gserviceaccount.com" })` |
 | `functions/src/line/` | LINE Bot webhook + commands (`ทดสอบแจ้งเตือน`, `คำสั่ง`, `ไอดีกลุ่ม`, ฯลฯ) |
-| `functions/src/clicker/` | รีโมต BSS Auto Clicker — `clickerApi` (`/api/clicker`) ให้เครื่องร้าน poll คิวที่ admin สั่งผ่าน LINE (`รีโมต`/`สั่ง`/`หยุดคลิก`) · secret `CLICKER_SECRET` · ดู `docs/reference/line-integration.md` |
+| `functions/src/clicker/` | รีโมต BSS Auto Clicker — `/api/clicker` (rewrite → `lineWebhook` → `handleClickerRequest` · **ห้ามแยกเป็น HTTPS function ใหม่** — CI ไม่มีสิทธิ์ตั้ง IAM public แล้ว deploy Functions ล้มทั้งชุด) ให้เครื่องร้าน poll คิวที่ admin สั่งผ่าน LINE (`รีโมต`/`สั่ง`/`หยุดคลิก`) · secret `CLICKER_SECRET` · ดู `docs/reference/line-integration.md` |
 | `functions/src/dailySummary/` | สรุปประจำวัน 07:30 — Google Calendar + คนหยุด + เคล็ดลับ Claude · `groups.ts` = กลุ่มปลายทาง (Firestore ก่อน · fallback+seed ค่าเดิมในโค้ด) |
 | `functions/src/maintenance/cleanupOldTips.ts` | ลบ `recentTips` ที่เก่ากว่า 60 วัน (กัน collection โต) |
 | `functions/src/maintenance/wipeTestData.ts` / `wipeEmployeeData.ts` | ล้างข้อมูล (start-fresh) ทั้งระบบ / รายคน · admin + confirm `"ล้างข้อมูล"` · `TOP_LEVEL_COLLECTIONS` ต้องครบทุก collection พนักงาน/transactional (รวม `stats` ที่ `onLeaveCreated` เขียน) ไม่งั้นข้อมูลค้างหลัง start fresh (ดู business-rules → "สำรองข้อมูล + ล้างข้อมูล") |

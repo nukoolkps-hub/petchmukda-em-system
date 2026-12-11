@@ -13,7 +13,7 @@ export interface LineConfig {
 	// (เก็บที่เดียวกับ LINE config เพื่อ minimize Secret Manager versions)
 	ANTHROPIC_API_KEY?: string;
 	// รหัสที่แอป BSS Auto Clicker บนเครื่องร้านส่งมาใน header x-clicker-key
-	// (clickerApi) · ยาว ≥ 16 ตัว · ยังไม่ตั้ง = endpoint ปิด
+	// (/api/clicker) · ยาว ≥ 16 ตัว · ยังไม่ตั้ง = endpoint ปิด
 	CLICKER_SECRET?: string;
 }
 
