@@ -39,8 +39,6 @@ export {
 	backupFirestoreScheduled,
 	triggerFirestoreBackupNow,
 } from "./backup/backupToGitHub.js";
-// BSS Auto Clicker — เครื่องร้านถามคิวคำสั่งที่ admin สั่งผ่าน LINE (รีโมต/สั่ง/หยุดคลิก)
-export { clickerApi } from "./clicker/api.js";
 // ลบรูปแนบสรุปเช้าที่พ้นวันส่งแล้ว (Firestore doc + Storage) — 04:00 ทุกวัน
 export { cleanupSummaryImages } from "./dailySummary/cleanupSummaryImages.js";
 export { seedDailySummaryGroupsNow } from "./dailySummary/groups.js";

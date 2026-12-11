@@ -88,7 +88,7 @@
       {
         "source": "/api/clicker",
         "function": {
-          "functionId": "clickerApi",
+          "functionId": "lineWebhook",
           "region": "asia-southeast1"
         }
       },

@@ -54,7 +54,7 @@ functions/src/line/
 | Function | Trigger | Description |
 |---|---|---|
 | `lineWebhook` | HTTPS | รับ webhook จาก LINE |
-| `clickerApi` | HTTPS (`/api/clicker`) | แอป BSS Auto Clicker บนเครื่องร้านถามคิวคำสั่ง/ส่งผล (header `x-clicker-key` = `CLICKER_SECRET`) |
+| `lineWebhook` (path `/api/clicker`) | HTTPS | แอป BSS Auto Clicker บนเครื่องร้านถามคิวคำสั่ง/ส่งผล (header `x-clicker-key` = `CLICKER_SECRET`) |
 | `lineAuth` | Callable | LINE Login → Firebase custom token |
 | `devAuth` | Callable | Dev login (emulator only) |
 | `setAdmin` | Callable | ตั้ง admin claim |
@@ -172,11 +172,11 @@ Routed via Firebase Hosting rewrite → Cloud Function `lineWebhook` (asia-south
 
 ## รีโมต BSS Auto Clicker (`functions/src/clicker/` + `line/commands/clicker.ts`)
 
-แอป BSS Auto Clicker (Claude Artifact ติดตั้งบน Windows เครื่องร้าน) **ถามคิว** (poll ~8 วิ) ที่ `POST https://petchmukda-bot.web.app/api/clicker` — LINE/server ไม่ต้องเข้าถึงเครื่องร้านเลย (ไม่เปิด port)
+แอป BSS Auto Clicker (Claude Artifact ติดตั้งบน Windows เครื่องร้าน) **ถามคิว** (poll ~8 วิ) ที่ `POST https://petchmukda-bot.web.app/api/clicker` (Hosting rewrite → `lineWebhook` → `handleClickerRequest` · ไม่แยก function เพราะ HTTPS function ใหม่ต้องตั้ง IAM public ซึ่ง SA ของ CI ไม่มีสิทธิ์) — LINE/server ไม่ต้องเข้าถึงเครื่องร้านเลย (ไม่เปิด port)
 
 ```
 admin พิมพ์ "สั่ง Open Stock" (แชทส่วนตัว) → lineWebhook → clickerCommands/{id} status=pending
-เครื่องร้าน op=poll → clickerApi claim (transaction) → running → รัน routine
+เครื่องร้าน op=poll → handleClickerRequest claim (transaction) → running → รัน routine
 เครื่องร้าน op=result → done/error/rejected → push LINE ให้ lineUserId ที่สั่ง
 ```
 

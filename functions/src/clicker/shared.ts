@@ -1,7 +1,7 @@
 /**
  * BSS Auto Clicker — รีโมตผ่าน LINE (logic ล้วน · ไม่แตะ Firestore/LINE)
  *
- * เครื่องร้าน (แอป BSS Auto Clicker บน Windows) ถามคิวคำสั่งจาก `clickerApi`
+ * เครื่องร้าน (แอป BSS Auto Clicker บน Windows) ถามคิวคำสั่งจาก `/api/clicker`
  * ทุกไม่กี่วินาที · admin สั่งผ่าน LINE → คำสั่งลง `clickerCommands`
  * → เครื่องร้านรับไปทำ → ส่งผลกลับ → bot push ผลให้คนสั่ง
  */

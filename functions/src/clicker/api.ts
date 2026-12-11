@@ -1,7 +1,9 @@
 /**
- * clickerApi — endpoint ให้แอป BSS Auto Clicker บนเครื่องร้านถามคิวคำสั่ง
+ * handleClickerRequest — endpoint ให้แอป BSS Auto Clicker บนเครื่องร้านถามคิวคำสั่ง
  *
- * POST /api/clicker (Hosting rewrite) · header `x-clicker-key` ต้องตรงกับ
+ * POST /api/clicker (Hosting rewrite → `lineWebhook` ซึ่ง route มาที่นี่)
+ * ไม่แยกเป็น function ของตัวเอง: HTTPS function ตัวใหม่ต้องตั้ง IAM ให้เป็น public
+ * ซึ่ง service account ของ CI ไม่มีสิทธิ์ (deploy ล้มทั้งชุด) · header `x-clicker-key` ต้องตรงกับ
  * `CLICKER_SECRET` ใน Firestore `config/secrets` · ยังไม่ตั้ง = ปิดทั้ง endpoint
  *
  * body.op:
@@ -13,7 +15,7 @@
  */
 
 import { createHash, timingSafeEqual } from "node:crypto";
-import { onRequest } from "firebase-functions/v2/https";
+import type { Request } from "firebase-functions/v2/https";
 import { getAppFirestore, getLineConfig } from "../helpers/config.js";
 import { pushLineMessage } from "../helpers/line.js";
 import {
@@ -51,11 +53,25 @@ async function notify(
 			text: resultMessage(cmd),
 		});
 	} catch (err) {
-		console.error("[clickerApi] LINE push failed:", err);
+		console.error("[clicker] LINE push failed:", err);
 	}
 }
 
-export const clickerApi = onRequest(async (request, res) => {
+type HttpResponse = Parameters<
+	Parameters<typeof import("firebase-functions/v2/https").onRequest>[0]
+>[1];
+
+/** request นี้มาจากเครื่องร้าน (ไม่ใช่ LINE) — LINE ไม่เคยส่ง header นี้ */
+export function isClickerRequest(request: Request): boolean {
+	return (
+		request.path === "/api/clicker" || Boolean(request.get("x-clicker-key"))
+	);
+}
+
+export async function handleClickerRequest(
+	request: Request,
+	res: HttpResponse,
+): Promise<void> {
 	if (request.method !== "POST") {
 		res.status(405).json({ ok: false, error: "method" });
 		return;
@@ -179,7 +195,7 @@ export const clickerApi = onRequest(async (request, res) => {
 
 		res.status(400).json({ ok: false, error: "unknown op" });
 	} catch (err) {
-		console.error("[clickerApi] error:", err);
+		console.error("[clicker] error:", err);
 		res.status(500).json({ ok: false, error: "server" });
 	}
-});
+}
