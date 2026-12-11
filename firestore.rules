@@ -607,5 +607,14 @@ service cloud.firestore {
     match /loginStates/{state} {
       allow read, write: if false;
     }
+
+    // ─── รีโมต BSS Auto Clicker (คิวคำสั่งจาก LINE + สถานะเครื่องร้าน) ──
+    // เขียน/อ่านผ่าน Admin SDK เท่านั้น (lineWebhook + clickerApi) — client ห้ามแตะ
+    match /clickerCommands/{id} {
+      allow read, write: if false;
+    }
+    match /clickerAgent/{doc} {
+      allow read, write: if false;
+    }
   }
 }
