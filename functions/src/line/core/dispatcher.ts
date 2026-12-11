@@ -1,4 +1,5 @@
 import { match } from "ts-pattern";
+import { clickerCommand } from "../commands/clicker.js";
 import { groupIdCommand } from "../commands/groupId.js";
 import { helpCommand } from "../commands/help.js";
 import { idCommand } from "../commands/id.js";
@@ -17,6 +18,7 @@ const commands: LineCommand[] = [
 	setupEmployeeCommand,
 	previewNotifyCommand,
 	previewLateLeaveCommand,
+	clickerCommand,
 ];
 
 export async function dispatchLineCommand(

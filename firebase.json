@@ -86,6 +86,13 @@
         }
       },
       {
+        "source": "/api/clicker",
+        "function": {
+          "functionId": "clickerApi",
+          "region": "asia-southeast1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

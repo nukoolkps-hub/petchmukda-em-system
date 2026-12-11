@@ -98,6 +98,16 @@ function makeHelpFlexMessage(): LinePushMessage {
 						scope: "แชทส่วนตัว",
 					}),
 					commandBox({
+						command: "รีโมต",
+						description: "ปุ่มสั่ง routine ของ BSS Auto Clicker บนเครื่องร้าน",
+						scope: "แชทส่วนตัว",
+					}),
+					commandBox({
+						command: "สั่ง ชื่อroutine / หยุดคลิก",
+						description: "สั่ง routine ตามชื่อ / สั่งหยุดฉุกเฉิน",
+						scope: "แชทส่วนตัว",
+					}),
+					commandBox({
 						command: "ทดสอบคนลาเพิ่ม",
 						description: 'Bot push ตัวอย่างกล่อง "มีคนลาเพิ่ม" (รอบ 08:30) มาให้ดู',
 						scope: "แชทส่วนตัว",

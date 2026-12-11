@@ -17,6 +17,9 @@
 | `@บอท ไอดี @ผู้ใช้` | กลุ่ม (admin) | ดู LINE User ID ของคนที่แท็ก |
 | `@บอท เชื่อมพนักงาน @พนักงาน` | กลุ่ม (admin) | ผูก LINE กับพนักงาน |
 | `@บอท เชื่อมพนักงาน @พนักงาน ชื่อ` | กลุ่ม (admin) | ผูก LINE กับชื่อที่ระบุ |
+| `รีโมต` | แชทส่วนตัว (admin) | การ์ดปุ่ม routine ของ BSS Auto Clicker + สถานะเครื่องร้าน |
+| `สั่ง <ชื่อ routine>` | แชทส่วนตัว (admin) | ส่ง routine เข้าคิวให้เครื่องร้าน · ผล push กลับเมื่อเสร็จ |
+| `หยุดคลิก` | แชทส่วนตัว (admin) | สั่งหยุดฉุกเฉิน |
 
 Source: `functions/src/line/commands/`
 
@@ -51,6 +54,7 @@ functions/src/line/
 | Function | Trigger | Description |
 |---|---|---|
 | `lineWebhook` | HTTPS | รับ webhook จาก LINE |
+| `clickerApi` | HTTPS (`/api/clicker`) | แอป BSS Auto Clicker บนเครื่องร้านถามคิวคำสั่ง/ส่งผล (header `x-clicker-key` = `CLICKER_SECRET`) |
 | `lineAuth` | Callable | LINE Login → Firebase custom token |
 | `devAuth` | Callable | Dev login (emulator only) |
 | `setAdmin` | Callable | ตั้ง admin claim |
@@ -165,3 +169,18 @@ https://petchmukda-bot.web.app/webhook
 ```
 
 Routed via Firebase Hosting rewrite → Cloud Function `lineWebhook` (asia-southeast1)
+
+## รีโมต BSS Auto Clicker (`functions/src/clicker/` + `line/commands/clicker.ts`)
+
+แอป BSS Auto Clicker (Claude Artifact ติดตั้งบน Windows เครื่องร้าน) **ถามคิว** (poll ~8 วิ) ที่ `POST https://petchmukda-bot.web.app/api/clicker` — LINE/server ไม่ต้องเข้าถึงเครื่องร้านเลย (ไม่เปิด port)
+
+```
+admin พิมพ์ "สั่ง Open Stock" (แชทส่วนตัว) → lineWebhook → clickerCommands/{id} status=pending
+เครื่องร้าน op=poll → clickerApi claim (transaction) → running → รัน routine
+เครื่องร้าน op=result → done/error/rejected → push LINE ให้ lineUserId ที่สั่ง
+```
+
+- **ตั้งครั้งเดียว:** เพิ่ม `CLICKER_SECRET` (สุ่ม ≥ 16 ตัว) ใน Firestore `config/secrets` · ใส่ค่าเดียวกันในแอปบนเครื่องร้าน · ยังไม่ตั้ง = endpoint ตอบ 503
+- **กันพลาด:** คำสั่งค้างเกิน 2 นาที → `expired` (ไม่รันของเก่าตอนเปิดเครื่อง) · เครื่องรับทีละคำสั่ง (กำลังทำอยู่ → `rejected`) · admin + แชทส่วนตัวเท่านั้น (พิมพ์ในกลุ่มไม่มีผล)
+- `clickerAgent/state` = รายชื่อ routine + ตัวที่กำลังทำ (เครื่องร้านส่งเฉพาะตอนเปลี่ยน) + `seenAt` (stamp ≤ ทุก 5 นาที · เกิน 6 นาที = แจ้งว่าเครื่องอาจปิด)
+- ทั้งสอง collection ปิด client ใน `firestore.rules` — เขียนผ่าน Admin SDK เท่านั้น
