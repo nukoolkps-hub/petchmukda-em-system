@@ -108,6 +108,12 @@ function makeHelpFlexMessage(): LinePushMessage {
 						scope: "แชทส่วนตัว",
 					}),
 					commandBox({
+						command: "ดูBSS / ปิดBSS",
+						description:
+							"ดูหน้าต่าง BSS ที่เปิดอยู่ / ไล่ปิด BSS ทีละหน้าต่าง (เจอกล่องถามจะหยุดแจ้งกลับ)",
+						scope: "แชทส่วนตัว",
+					}),
+					commandBox({
 						command: "ทดสอบคนลาเพิ่ม",
 						description: 'Bot push ตัวอย่างกล่อง "มีคนลาเพิ่ม" (รอบ 08:30) มาให้ดู',
 						scope: "แชทส่วนตัว",

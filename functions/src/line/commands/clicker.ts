@@ -5,6 +5,8 @@
  *   รีโมต           → การ์ดปุ่ม routine + สถานะเครื่องร้าน
  *   สั่ง <ชื่อ>      → ส่ง routine เข้าคิว (เครื่องร้านรับภายในไม่กี่วินาที)
  *   หยุดคลิก        → สั่งหยุดฉุกเฉิน
+ *   ดูBSS           → รายชื่อหน้าต่าง BSS ที่เปิดอยู่ตอนนี้
+ *   ปิดBSS          → ไล่ปิด BSS ทีละหน้าต่าง (เหมือนกด X · เจอกล่องถาม = หยุดรายงาน ไม่ตอบให้)
  *
  * ผลการทำงาน push กลับมาจาก /api/clicker ตอนเครื่องร้านส่งผล
  */
@@ -26,11 +28,17 @@ import { type LineCommand, matched, notMatched } from "../core/types.js";
 type ClickerPayload =
 	| { kind: "menu" }
 	| { kind: "run"; query: string }
-	| { kind: "stop" };
+	| { kind: "stop" }
+	| { kind: "windows" }
+	| { kind: "closebss" };
 
 const MENU = "รีโมต";
 const RUN = "สั่ง";
 const STOP = "หยุดคลิก";
+const WINDOWS = "ดูBSS";
+const CLOSE_BSS = "ปิดBSS";
+/** "ดู BSS" / "ดูbss" ก็นับ */
+const compact = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
 async function readAgent(): Promise<ClickerAgentState | undefined> {
 	const snap = await getAppFirestore().doc(CLICKER_AGENT_DOC).get();
@@ -137,6 +145,29 @@ function menuFlex(agent: ClickerAgentState | undefined) {
 						action: { type: "message", label: "■ หยุดฉุกเฉิน", text: STOP },
 					},
 					{
+						type: "box",
+						layout: "horizontal",
+						spacing: "sm",
+						contents: [
+							{
+								type: "button",
+								style: "secondary",
+								height: "sm",
+								action: {
+									type: "message",
+									label: "ดูหน้าต่าง BSS",
+									text: WINDOWS,
+								},
+							},
+							{
+								type: "button",
+								style: "secondary",
+								height: "sm",
+								action: { type: "message", label: "ปิด BSS", text: CLOSE_BSS },
+							},
+						],
+					},
+					{
 						type: "text",
 						text: "รับทีละคำสั่ง · ค้างเกิน 2 นาทีไม่ทำ · ผลจะแจ้งกลับในแชทนี้",
 						size: "xs",
@@ -156,6 +187,8 @@ export const clickerCommand: LineCommand<ClickerPayload> = {
 		const t = text.trim();
 		if (t === MENU) return matched({ kind: "menu" });
 		if (t === STOP) return matched({ kind: "stop" });
+		if (compact(t) === compact(WINDOWS)) return matched({ kind: "windows" });
+		if (compact(t) === compact(CLOSE_BSS)) return matched({ kind: "closebss" });
 		const m = t.match(/^สั่ง\s+([\s\S]+)$/);
 		if (m) return matched({ kind: "run", query: m[1].trim() });
 		return notMatched();
@@ -184,6 +217,37 @@ export const clickerCommand: LineCommand<ClickerPayload> = {
 				config,
 				event.replyToken,
 				`■ ส่งคำสั่งหยุดฉุกเฉินแล้ว${offlineNote(agent)}`,
+			);
+			return;
+		}
+
+		if (payload.kind === "windows") {
+			await enqueue({
+				action: "windows",
+				routineName: "ดูหน้าต่าง BSS",
+				lineUserId: userId,
+			});
+			await replyText(
+				config,
+				event.replyToken,
+				`🪟 กำลังถามเครื่องร้านว่า BSS เปิดหน้าต่างอะไรอยู่…${offlineNote(agent)}`,
+			);
+			return;
+		}
+
+		if (payload.kind === "closebss") {
+			await enqueue({
+				action: "closebss",
+				routineName: "ปิด BSS",
+				lineUserId: userId,
+			});
+			const busy = agent?.running
+				? `\n(ตอนนี้เครื่องกำลังทำ ${agent.running.name} อยู่ — ต้อง “${STOP}” ก่อน ไม่งั้นคำสั่งนี้จะถูกปฏิเสธ)`
+				: "";
+			await replyText(
+				config,
+				event.replyToken,
+				`ส่งคำสั่งปิด BSS แล้ว — เครื่องร้านจะปิดทีละหน้าต่างเหมือนกด X · ถ้า BSS ถามยืนยัน จะหยุดแล้วแจ้งกลับ ไม่ตอบให้${busy}${offlineNote(agent)}`,
 			);
 			return;
 		}
