@@ -16,7 +16,15 @@ export const CLICKER_COMMAND_TTL_MS = 2 * 60_000;
 export const CLICKER_SEEN_WRITE_MS = 5 * 60_000;
 export const CLICKER_OFFLINE_AFTER_MS = 6 * 60_000;
 
-export type ClickerAction = "run" | "stop";
+/** run = routine · stop = หยุดฉุกเฉิน · windows = รายชื่อหน้าต่าง BSS · closebss = ไล่ปิด BSS ทีละหน้าต่าง */
+export type ClickerAction = "run" | "stop" | "windows" | "closebss";
+
+export const ACTION_LABEL: Record<ClickerAction, string> = {
+	run: "",
+	stop: "หยุดฉุกเฉิน",
+	windows: "ดูหน้าต่าง BSS",
+	closebss: "ปิด BSS",
+};
 export type ClickerStatus =
 	| "pending"
 	| "running"
@@ -53,6 +61,8 @@ export interface ClickerCommand {
 
 const MAX_ROUTINES = 50;
 const MAX_TEXT = 200;
+// ผลจากเครื่องร้านอาจเป็นรายชื่อหน้าต่างหลายบรรทัด
+const MAX_RESULT = 1500;
 
 function cleanText(v: unknown, max = MAX_TEXT): string {
 	return typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -85,7 +95,7 @@ export function sanitizeRunning(raw: unknown): ClickerAgentState["running"] {
 }
 
 export function sanitizeResult(raw: unknown): string {
-	return cleanText(raw, MAX_TEXT);
+	return cleanText(raw, MAX_RESULT);
 }
 
 export function isFinalStatus(s: unknown): s is "done" | "error" | "rejected" {
@@ -132,7 +142,12 @@ export function findRoutine(
 export function resultMessage(
 	cmd: Pick<ClickerCommand, "action" | "routineName" | "status" | "result">,
 ): string {
-	const what = cmd.action === "stop" ? "หยุดฉุกเฉิน" : cmd.routineName;
+	if (cmd.action === "windows" && cmd.status === "done" && cmd.result)
+		return `🪟 ${cmd.result}`;
+	const what =
+		cmd.action === "run" || !ACTION_LABEL[cmd.action]
+			? cmd.routineName
+			: ACTION_LABEL[cmd.action];
 	const head =
 		cmd.status === "done"
 			? `✅ ${what} — เสร็จแล้ว`
